@@ -6,7 +6,7 @@
 
 The conjectured answer is 33. This improves the bound of [58](https://github.com/macklpgr/convex-heptagon-58).
 
-The written proof is in the paper *Every 56 points contain a convex heptagon* ([PDF](paper/main.pdf), [source](paper/main.tex)). It has two parts.
+The written proof is in the paper *Every 56 points contain a convex heptagon* ([hexagon:2612.09518](https://hexagonmath.org/2612.09518), [PDF](paper/main.pdf), [source](paper/main.tex)). It has two parts.
 
 1. If every signed order without six-cups has at most b points, then every b + 16 points, no three on a line, contain the vertices of a convex heptagon. This is Theorem 2 of the paper *Every 58 points contain a convex heptagon* ([hexagon:2612.09275](https://hexagonmath.org/2612.09275)). Its 29 formulas are in the folder [convex-heptagon-58](https://github.com/macklpgr/convex-heptagon-58) and not here.
 2. b = 40 has this property. This is the new part, and this folder has its programs, its ledger and scripts that check them.
