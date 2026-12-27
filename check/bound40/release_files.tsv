@@ -1,0 +1,3 @@
+file	bytes	sha256	what
+clause_numbers.xz	135850876	422895e15475079a6a965b09802c2bbd0c7e4dca078f3242a80601f22adf344c	clause numbers for 4247 rows, for rebuild.py
+first_run.tsv.xz	1825440	3127225db5e6399a659b4840d0e95d8690d9576830ad83a3f2d38ee6e0ef70a1	the ledger of the first computation, see check/first_run

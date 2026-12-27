@@ -1,0 +1,503 @@
+\documentclass[11pt]{amsart}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amssymb,mathtools,booktabs}
+\usepackage[a4paper,margin=1.15in]{geometry}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{pdftitle={Every 56 points contain a convex heptagon},pdfauthor={Mack Grenfell, Wilhelm Klopp, James Robert Brisbourne, Dave Askey, Leo Ubbiali, Josh McStay, Johann Klopp, Lorenz K\"obis, Lukas Koebis}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\ES}{\operatorname{ES}}
+\newcommand{\key}[1]{\texttt{#1}}
+\newcommand{\rev}[1]{\overline{#1}}
+\newcommand{\hash}[1]{{\scriptsize\texttt{#1}}}
+\input{numbers}
+\numberwithin{equation}{section}
+\raggedbottom
+
+\title{Every 56 points contain a convex heptagon}
+\author{Mack Grenfell}
+\author{Wilhelm Klopp}
+\author{James Robert Brisbourne}
+\author{Dave Askey}
+\author{Leo Ubbiali}
+\author{Josh McStay}
+\author{Johann Klopp}
+\author{Lorenz K\"obis}
+\author{Lukas Koebis}
+\date{27 December 2026}
+\renewcommand{\shortauthors}{M. Grenfell et al.}
+\subjclass[2020]{52C10, 05D10, 68V05}
+\keywords{Erd\H{o}s--Szekeres problem, convex heptagon, cups and caps, SAT solver}
+
+\begin{document}
+\begin{abstract}
+We prove that every $56$ points in the plane, no three on a line, contain the vertices of a convex heptagon, so that $\ES(7)\le56$. The best bound known to us was our $58$. A signed order is an abstract version of a finite set of points without a convex heptagon, seen from a vertex of its hull. In our paper on $58$ points we proved $\ES(7)\le b+16$ for every number $b$ such that each signed order without six-cups has at most $b$ points. Here we show that $b=40$ has this property. The published value was $42$. The bound $40$ was first found by AI systems of the second author. The proof uses $4{,}060$ propositional formulas from our paper on $60$ points and \rowsForty\ further ones. All of them were refuted with a SAT solver, and other programs replayed the certificates. The new formulas belong to two parts. For one part there is a complete second encoding, made by AI systems of another of the authors. For the other part there is only a partial one. AI systems found the proof and checked it. No person has checked it, it has not been peer reviewed, and there is no formal proof of the whole. A proof in Lean covers only the reduction. The computations and the result of the paper on $58$ points are hypotheses there.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{intro}
+
+Let $\ES(n)$ be the least number such that every $\ES(n)$ points in the plane, no three on a line, contain the vertices of a convex $n$-gon. Erd\H{o}s and Szekeres \cite{ES35,ES60} proved that $\ES(n)$ exists and is at least $2^{n-2}+1$, and they conjectured equality. For $n=7$ the conjectured value is $33$. Rey Gonz\'alez \cite{RG} proved $\ES(7)\le69$. We lowered this in several steps to $60$ in \cite{L} and to $58$ in \cite{M}. We know of no other bound below $60$. Here we prove $\ES(7)\le56$.
+
+\begin{theorem}\label{main}
+Every $56$ points in the plane, no three on a line, contain the vertices of a convex heptagon. So $\ES(7)\le56$.
+\end{theorem}
+
+As in our earlier papers we use \emph{signed orders}. These are finite ordered sets with a sign for each triple that satisfies three rules (Section~\ref{basic}). If $S$ is a set of points in the plane, no three on a line, without a convex heptagon, and $o$ is a vertex of its hull, then the other points of $S$ in their order around $o$ are a signed order. The definition does not ask that a signed order comes from points.
+
+\begin{theorem}[{\cite[Theorem~2]{M}}]\label{general}
+Let $b$ be an integer such that every signed order without a six-cup has at most $b$ points. Then $\ES(7)\le b+16$.
+\end{theorem}
+
+\begin{theorem}\label{forty}
+Every signed order without a six-cup has at most $40$ points.
+\end{theorem}
+
+Theorem~\ref{main} follows: $\ES(7)\le40+16=56$. We prove Theorem~\ref{forty}. The older bound is $42$ \cite[Theorem~92]{L}. We do not claim that a bound smaller than $40$ is known.
+
+\subsection*{The proof}
+Suppose that $Q$ is a signed order without six-cups that has $41$ points. We divide it into two parts. The part $Y$ on the left contains all points that end and begin chains with five points, and no point of the right part begins such a chain. Two statements lead to a contradiction.
+\begin{itemize}
+\item \emph{One side.} $Y$ has at most $26$ points (Proposition~\ref{onesmall}). A point of $Y$ is named by its \emph{diagram}, a small table of the lengths of the chains that end there. Different points have different diagrams, so there are only $50$ possible names. A SAT solver excludes $27$ and more points, in two lists of cases.
+\item \emph{Two sides.} If $Y$ has at most $26$ points, there are $15$ or more points on the right. Then $Q$ contains one of five small configurations, and a SAT solver excludes each of them (Proposition~\ref{twosmall}).
+\end{itemize}
+Section~\ref{fortyfirst} says which parts of this proof were found by whom. The two lists for one side and the idea to add further points to the two sides are due to AI systems of Wilhelm Klopp. They were the first to report the bound $40$.
+
+\subsection*{What the result rests on}
+\begin{enumerate}
+\item[(a)] The arguments of this paper. A proof in Lean checks the reduction to the listed computations (Section~\ref{lean}). It does not check that a counterexample would satisfy the formulas.
+\item[(b)] For Theorem~\ref{main}: Theorem~\ref{general}, which is proved in \cite{M} with $29$ further formulas.
+\item[(c)] For Theorem~\ref{forty}: the unsatisfiability of the formulas in Table~\ref{fortyrests}. These are $4{,}060$ of the $4{,}682$ formulas behind the bound $42$ in \cite{L}, through \cite[Proposition~95 and Lemma~97]{L}, and \rowsForty\ further ones that are described here.
+\item[(d)] The refutations. The solver CaDiCaL \cite{Cad} found them, and other programs replayed its certificates. These programs and the records of the runs have to be trusted, the solver does not.
+\item[(e)] The programs that write the formulas. A mistake there could make a formula too strong. For two sides all cases were also excluded with formulas from other programs, written by AI systems of another of the authors. For one side this was done in full only for $|Y|\ge32$. For $27\le|Y|\le31$ other encodings cover only a part of the positions (Section~\ref{encodings}).
+\end{enumerate}
+The count has no slack. If only $41$ or $42$ held in Theorem~\ref{forty}, the result would be $57$ or $58$.
+
+The proof was found by AI systems. Sections~\ref{fortyfirst} and~\ref{checks} say what other AI systems checked. No person has checked it, and it has not been peer reviewed. The same holds for our earlier papers.
+
+\section{Signed orders}\label{basic}
+
+We recall the definitions and facts that we need from \cite[Section~2]{L}. Let $Q$ be a finite ordered set in which every triple $x<y<z$ has a sign $[x,y,z]\in\{+,-\}$. We call the elements of $Q$ points. A set of at least two points is a \emph{cup} if all its triples are positive and a \emph{cap} if all its triples are negative. A $k$-cup and a $k$-cap have $k$ points and $k-1$ \emph{edges}. We write a cup or a cap as a list in increasing order. It \emph{begins} at its first point, \emph{ends} at its last point, and \emph{goes} from the first to the last one.
+
+\begin{definition}
+A \emph{signed order} is a finite ordered set with a sign for each triple $x<y<z$ such that
+\begin{enumerate}
+\item[(S1)] for $i<j<k<l$ the sequence $[i,j,k],[i,j,l],[i,k,l],[j,k,l]$ changes sign at most once,
+\item[(S2)] there is no seven-cup, and a cup and a cap with the same two ends have together at most $8$ points, where the ends are counted twice,
+\item[(S3)] there is no six-cap.
+\end{enumerate}
+\end{definition}
+Every subset of a signed order is a signed order. The \emph{reversal} $\rev Q$ of $Q$ has the reverse order and the same sign for every triple. It is again a signed order, with the same cups and caps.
+
+\smallskip\noindent\textbf{Four signs.} We call (S1) the \emph{four-sign rule}, and we speak of \emph{the four signs of} $i<j<k<l$, always in the order of (S1). If two of the four signs are known and equal, the signs between them are the same. If two are known and different, the signs before the first one are equal to the first one, and those after the second one are equal to the second one. In particular, if $[i,j,k]=[j,k,l]$, all four signs agree. So a set with at least two points is a cup or a cap if and only if its consecutive triples have the corresponding sign. We use this all the time. In particular, two cups that have exactly the last edge of the first and the first edge of the second in common form one cup, and so do two caps. If the last point of one cup is the first point of another one, and the sign of the triple at this point is $+$, they form one cup, too.
+
+\smallskip\noindent\textbf{Ranks.} For $x<y$ let $I(x,y)$ and $D(x,y)$ be the largest numbers of edges in a cup and in a cap whose last edge is $xy$, and let $O(x,y)$ and $W(x,y)$ be the same numbers for cups and caps whose first edge is $xy$. All four are at least $1$. If $[x,y,z]=+$, then
+\begin{equation}\label{grow}
+\begin{gathered}
+I(y,z)\ge I(x,y)+1,\qquad O(x,y)\ge O(y,z)+1,\\
+I(x,z)\ge I(x,y),\qquad O(x,z)\ge O(y,z),
+\end{gathered}
+\end{equation}
+and if $[x,y,z]=-$, the same holds with $D,W$ in place of $I,O$. Moreover
+\begin{equation}\label{shrink}
+\text{if }[x,y,z]=+,\quad\text{then}\quad D(x,z)\le D(x,y)\ \text{ and }\ W(x,z)\le W(y,z).
+\end{equation}
+For the first inequality we may assume $D(x,z)\ge2$. Let $g,x,z$ be the last three points of a longest cap with the last edge $xz$. The four signs of $g<x<y<z$ are $[g,x,y]$, $[g,x,z]=-$, $[g,y,z]$, $[x,y,z]=+$. So $[g,x,y]=-$, and $z$ can be replaced by $y$. The second inequality is its mirror image. For $[x,y,z]=-$ we have \eqref{shrink} with $I,O$ in place of $D,W$.
+
+\section{What we use from the paper on 60 points}\label{older}
+Let $Q$ be a signed order without six-cups. So $Q$ has no six-cup, no six-cap, and no cup and cap with the same two ends and at least seven different points together. The exchange of all signs turns $Q$ into another such order and exchanges cups and caps. The reversal keeps cups and caps and exchanges ``ends'' and ``begins''. A \emph{five-chain} is a five-cup or a five-cap. A point \emph{ends} a chain if it is its last point and \emph{begins} it if it is its first point.
+
+For $S\subseteq Q$ we write $I_S(x,y)$, $D_S(x,y)$, $O_S(x,y)$, $W_S(x,y)$ for the ranks of Section~\ref{basic}, taken for cups and caps inside $S$. They are at least $1$ and at most $4$. The \emph{diagram} $\delta_S(v)$ of $v\in S$ is the set of all pairs $(a,b)$ of positive integers such that some $x<v$ in $S$ has $D_S(x,v)\ge a$ and $I_S(x,v)\ge b$. We write it as four digits $f_1f_2f_3f_4$, where $f_a$ is the largest $b$ with $(a,b)\in\delta_S(v)$, and $0$ if there is none. So $4\ge f_1\ge f_2\ge f_3\ge f_4\ge0$. The point $v$ ends a five-cup of $S$ if and only if $f_1=4$, and a five-cap of $S$ if and only if $f_4\ge1$. A diagram is \emph{small} if $f_1\le3$ and $f_4=0$. There are $20$ small diagrams, and we often leave out their last digit $0$. The following is proved in \cite[Lemmas~93 and~94]{L} without formulas.
+\begin{enumerate}
+\item[(B1)] If a five-chain of $Q$ ends at $p$ and a five-chain of $Q$ begins at $p$, they have the same sign.
+\item[(B2)] For $x<v$ in $S$ the pair $(D_S(x,v),I_S(x,v))$ lies in $\delta_S(v)$ and not in $\delta_S(x)$. So different points of $S$ have different diagrams. At most $20$ points of $S$ end no five-chain of $S$, and at most $20$ begin none.
+\item[(B3)] The first point of $S$ has the diagram $0000$, the second one, if there is one, $1000$, and the third one, if there is one, $1100$ or $2000$.
+\end{enumerate}
+The statement on the third point is not in \cite{L}. The pair of the edge from the first to the third point is $(1,1)$, and that of the edge from the second to the third point is $(2,1)$ or $(1,2)$.
+
+For $Y\subseteq Q$ let $Y_-$ be the set of points of $Y$ that end no five-cap of $Y$, and $Y_+$ the set of those that end no five-cup of $Y$. Put
+\[
+w(Y)=|Y_-|+|Y_+|,\qquad u(Y)=|Y_-\cap Y_+| .
+\]
+The next two statements rest on formulas. They are \cite[Lemma~97 and Proposition~95]{L}.
+\begin{enumerate}
+\item[(B4)] Let $S\subseteq Q$. If $S$ contains no five-cap and its last point begins a five-cup of $Q$, then $|S|\le23$. If $S$ contains no five-cup, then $|S|\le25$. If $S$ contains no five-cup and its last point begins a five-cup of $Q$, then $|S|\le22$.
+\item[(B5)] Let $y$ be the last point of $Y\subseteq Q$. Suppose that $y$ begins a five-cup of $Q$ and that no point of $Y$ ends both a five-cup and a five-cap of $Y$. Then $w(Y)\le\max(42,u(Y)+26)$.
+\end{enumerate}
+Neither statement contains the number of points of $Q$. (B5) needs all $3{,}060$ pieces of weight $43$ of \cite{L}, not only those with $16$ small points. The first family of \cite{L}, with $622$ formulas for $17+17$ points, is not needed here.
+
+\begin{table}[!ht]
+\centering\footnotesize
+\begin{tabular}{@{}l@{\quad}r@{\quad}l@{\quad}l@{}}
+\toprule
+formulas & number & where they are described & used for\\
+\midrule
+weights $43$, $44$, $45$, $46$, $47$ & $4{,}048$ & \cite[Section 14.4 and Table 8]{L} & (B5)\\
+the bound $25$, \key{c26} & $1$ & \cite[Lemma 97(ii)]{L} & (B4), (B5)\\
+T24 of Uyar & $1$ & \cite{U}, \cite[Lemma 97(i)]{L} & (B4), (B5)\\
+the bound $22$ & $10$ & \cite[Lemma 4.1]{RG}, \cite[Lemma 97(iii)]{L} & (B4), (B5)\\
+one side, weight $41$ & \rowsA & Section~\ref{fortyone} & Proposition~\ref{onesmall}\\
+one side, weight $42$ & \rowsB & Section~\ref{fortyone} & Proposition~\ref{onesmall}\\
+two sides & \rowsTwo & Section~\ref{fortytwo} & Proposition~\ref{twosmall}\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{All formulas behind the bound $40$.}\label{fortyrests}
+\end{table}
+
+\section{Middle points}\label{middlepoints}
+A point of $Q$ that ends a five-chain and begins a five-chain is a \emph{middle point}. By (B1) all five-chains that end or begin there have one sign. We speak of a \emph{middle cup point} if they are cups and of a \emph{middle cap point} if they are caps.
+
+\begin{lemma}\label{middle}
+Let $q$ be a middle cup point of $Q$.
+\begin{enumerate}
+\item[(i)] No five-cap of $Q$ ends or begins at $q$.
+\item[(ii)] If a four-cap of $Q$ goes from $p$ to $q$, then a five-cap of $Q$ begins at $p$. If a four-cap goes from $q$ to $p$, then a five-cap ends at $p$. In particular, no four-cap joins two middle cup points.
+\end{enumerate}
+Statements \textup{(i)} and \textup{(ii)} hold for middle cap points with cups and caps exchanged.
+\end{lemma}
+\begin{proof}
+(i) is (B1). (ii) Let $p,v,w,q$ be a four-cap, and let $q,c,\dots$ be a five-cup. If $[w,q,c]=+$, then $w$ and the five-cup form a six-cup. So $[w,q,c]=-$, and $p,v,w,q,c$ is a five-cap. The second claim follows by reversal, and the last one from (i).
+\end{proof}
+We shall pass to subsets of $Q$ and keep the names from $Q$: a point is called a middle cup point if it is one in $Q$, although it need not end or begin a five-chain in the subset. The conclusion of (ii) can fail in a subset, because the point that extends the four-cap may be missing. What remains true is the following, since it says only that certain chains do not exist in $Q$. No five-cap ends or begins at a middle cup point. No four-cap goes to a middle cup point from another one or from a point that begins no five-chain of $Q$. No four-cap goes from a middle cup point to another one or to a point that ends no five-chain of $Q$. The same holds for middle cap points with cups and caps exchanged.
+
+\section{The two statements that rest on the new formulas}\label{statements}
+We suppose from now on that Theorem~\ref{forty} is false. Every subset of a signed order without six-cups is one. So there is a signed order $Q$ without six-cups that has exactly $41$ points, and we fix it.
+
+As in \cite[Section~14.3]{L} let $U$ be the set of points that end no five-chain of $Q$, let $Z$ be the set of points that begin none, and let $M$ be the set of middle points. Every point is in $U\cup Z\cup M$. By (B2) $|U|,|Z|\le20$, so $M$ is not empty. Let $x$ be the first point that ends a five-chain and $y$ the last one that begins a five-chain. All points of $M$ are between $x$ and $y$ or equal to one of them, so $x\le y$. Let $U_y$ be the set of points of $U$ at or before $y$, and $Z_x$ the set of points of $Z$ at or after $x$, and put
+\[
+\ell=2|U_y|+|M|,\qquad r=2|Z_x|+|M| .
+\]
+A point of $M$ is counted once in each number. A point of $U$ that is not in $Z$ begins a five-chain and lies in $U_y$, and a point of $Z$ that is not in $U$ lies in $Z_x$. A point of $U\cap Z$ is at or before $y$, or it is after $y$ and hence after $x$. So each point is counted at least twice in $\ell+r$, and a point of $U\cap Z$ that lies between $x$ and $y$ is counted four times. If there are $h$ points of this kind, then
+\begin{equation}\label{lr}
+\ell+r\ge82+2h .
+\end{equation}
+The reversal exchanges $\ell$ and $r$. So we may assume $\ell\ge41$. We put
+\[
+Y=U_y\cup M,\qquad Z'=Q\setminus Y,\qquad p=|U_y|,\quad m=|M|,\quad z=|Z'| .
+\]
+Then $p+m+z=41$ and $\ell=2p+m=41+p-z$. So $p\ge z$.
+
+\begin{lemma}\label{sides}
+\begin{enumerate}
+\item[(i)] No point of $U_y$ ends a five-chain of $Q$, and no point of $Z'$ begins one.
+\item[(ii)] $y$ is the last point of $Y$, no point of $Y$ ends both a five-cup and a five-cap of $Y$, and $w(Y)=|Y|+u(Y)$, $u(Y)\ge p$, $w(Y)\ge\ell\ge41$.
+\item[(iii)] The first four points of $Q$ are in $U_y$, and the last four are in $Z'$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Let $v\in Z'$. Then $v\notin M$. If $v\in U$, it comes after $y$ and begins no five-chain. If $v\notin U$, it is in $Z$. (ii) $y$ begins a five-chain, so it is in $U_y$ or in $M$, and all points of $Y$ are at or before $y$. By (B1) no point of $M$ ends five-chains of both signs. So $Y=Y_-\cup Y_+$, which gives $w(Y)=|Y|+u(Y)$. A point of $U_y$ ends no five-chain of $Y$. So $u(Y)\ge p$ and $w(Y)\ge|Y|+p=\ell$. (iii) At least four points come before $x$. They end no five-chain, and they come before $y$. At least four points come after $y$, and no point of $Y$ does.
+\end{proof}
+
+\begin{proposition}[one side]\label{onesmall}
+$|Y|\le26$.
+\end{proposition}
+
+For the second statement let $S$ be a signed order without six-cups that is the disjoint union of sets $U'$, $Z'$, $M'$, $N'$ with $p_0$, $z_0$, $c_0$ and $d_0$ points. We say that $S$ has \emph{type} $(p_0,z_0;c_0,d_0)$ if
+\begin{enumerate}
+\item[(1)] no five-chain of $S$ ends in $U'$, and none begins in $Z'$,
+\item[(2)] no five-cap of $S$ ends or begins in $M'$, and no five-cup of $S$ ends or begins in $N'$,
+\item[(3)] no four-cap of $S$ goes from a point of $Z'\cup M'$ to a point of $M'$ or from a point of $M'$ to a point of $U'\cup M'$, and no four-cup of $S$ goes from a point of $Z'\cup N'$ to a point of $N'$ or from a point of $N'$ to a point of $U'\cup N'$,
+\item[(4)] the first three points of $S$ are in $U'$ and the last three in $Z'$.
+\end{enumerate}
+
+\begin{proposition}[two sides]\label{twosmall}
+There is no signed order without six-cups of one of the types
+\[
+(16,16;0,0),\quad(18,15;3,0),\quad(15,15;6,0),\quad(16,15;5,5),\quad(17,15;5,4).
+\]
+\end{proposition}
+
+\section{Proof of the bound \texorpdfstring{$40$}{40} from the two propositions}\label{fortyhand}
+We prove Theorem~\ref{forty}. By Proposition~\ref{onesmall} $z=41-|Y|\ge15$, and $p\ge z$. By (B2) $p\le20$. Let $a$ be the number of middle cup points and $c$ the number of middle cap points, so $a+c=m$. The exchange of all signs does not change $p$, $m$, $z$, and it exchanges $a$ and $c$. So we may assume $a\ge c$.
+
+We look for a type $(p_0,z_0;c_0,d_0)$ with $p_0\le p$, $z_0\le z$, $c_0\le a$ and $d_0\le c$. If there is one, we choose $p_0$ points of $U_y$, among them the first three points of $Q$, $z_0$ points of $Z'$, among them the last three, $c_0$ middle cup points and $d_0$ middle cap points. This is possible by Lemma~\ref{sides}(iii). The chosen order $S$ has this type: every chain of $S$ is a chain of $Q$, so (1) holds by Lemma~\ref{sides}(i), and (2) and (3) hold by the list after Lemma~\ref{middle} and Lemma~\ref{sides}(i).
+
+If $z\ge16$, then $p\ge16$, and we take $(16,16;0,0)$. Let $z=15$. Then $p\in\{15,\dots,20\}$ and $m=26-p$. If $a\ge6$, we take $(15,15;6,0)$. This is the case for $p=15$, since then $m=11$. Let $a\le5$.
+\begin{itemize}
+\item If $p=16$, then $m=10$ and $a=c=5$. We take $(16,15;5,5)$, and $S=Q$.
+\item If $p=17$, then $m=9$, $a=5$ and $c=4$. We take $(17,15;5,4)$, and $S=Q$.
+\item If $p\ge18$, then $m\ge6$ and $a\ge3$. We take $(18,15;3,0)$.
+\end{itemize}
+In each case this contradicts Proposition~\ref{twosmall}. \qed
+
+\smallskip
+In the first two of these three cases the order $S$ is all of $Q$. The formulas for these two types do not use this. They only use (1) to (4).
+
+\section{One side}\label{fortyone}
+We prove Proposition~\ref{onesmall}.
+
+\subsection{Displays}
+We first say which properties of $Y$ are used.
+
+\begin{definition}
+A \emph{display} is a signed order $S$ without six-cups with the following two properties. Let $t_1<t_2<t_3<t_4$ be its last four points, $Y$ the set of the other ones, and $y$ the last point of $Y$. Then $y,t_1,t_2,t_3,t_4$ is a five-cup, and no point of $Y$ ends both a five-cup and a five-cap of $Y$. We put $n=|Y|$ and $u=u(Y)$, and we call the $u$ points of $Y$ that end no five-chain of $Y$ \emph{small}.
+\end{definition}
+So $Y=Y_-\cup Y_+$ and $w(Y)=n+u$.
+
+\begin{proposition}\label{nodisplay}
+There is no display with $n\ge27$ and $n+u\ge41$.
+\end{proposition}
+Proposition~\ref{onesmall} follows. Suppose $|Y|\ge27$ for the set $Y$ of the last section. After an exchange of all signs $y$ begins a five-cup $y,t_1,\dots,t_4$ of $Q$. This does not change $|Y|$, $w(Y)$ and $u(Y)$. By Lemma~\ref{sides}(ii) $Y$ and these four points are a display with $n+u=w(Y)\ge41$. In the rest of this section nothing else is assumed about $Y$.
+
+Consider a display with $n\ge27$ and $n+u\ge41$. (B5) for the order $S$ gives $n+u\le\max(42,u+26)$. As $n\ge27$, we get $n+u\le42$ and $u\le15$. So one of the following holds.
+\begin{equation}\label{lists}
+\begin{gathered}
+\text{weight }41:\quad n+u\ge41\ \text{ and }\ u\le14,\\
+\text{weight }42:\quad n+u=42,\ n=27\ \text{ and }\ u=15 .
+\end{gathered}
+\end{equation}
+
+\subsection{The two formulas}\label{twoformulas}
+We use the program \key{term44} of \cite[Section~14.4]{L}. It describes a set $Y$ with a last point $y$ that begins a five-cup, and it writes the groups (T1) to (T9) that are explained there. In short: a point of $Y$ is named by its diagram $\delta_Y$. This is one of the $50$ diagrams without ``$f_1=4$ and $f_4\ge1$'', since no point of $Y$ ends five-chains of both signs. There are four more names for $t_1,\dots,t_4$. The formula says that the used names are linearly ordered and that $t_1<t_2<t_3<t_4$ come last (T1), that ranks and diagrams fit together (T2), (T3), (T5), that $0000$ and $1000$ are used (T4), that signs satisfy the four-sign rule (T6), that no cup and cap with too many points have the same ends (T7), and that $y,t_1,\dots,t_4$ is a five-cup (T8). The counters (T9) say that at least $20$ names are used, that the number of used small names is between $u_0$ and $u_1$, that at most $23$ used names have $f_4=0$ and at most $25$ have $f_1\le3$, and that these two numbers together are at least $W$.
+
+We need the formulas with
+\[
+(u_0,u_1,W)=(0,14,41)\quad\text{and}\quad(0,15,42).
+\]
+They differ from those of \cite{L} only in these three numbers. A display with \eqref{lists} gives a solution of one of them. For (T1) to (T8) this is shown in \cite[Section~14.4]{L}. There $Y$ is a subset of an order $Q$ in which $y$ begins a five-cup. Here we apply it to $S$ in place of $Q$. For (T9) note that the used names with $f_4=0$ are those of $Y_-$ and the ones with $f_1\le3$ those of $Y_+$, so the weight is $n+u$. The set $Y_-$ contains no five-cap, and by (B1) $y$ ends no five-cap, so $y$ is the last point of $Y_-$, and (B4) gives $|Y_-|\le23$. The set $Y_+$ contains no five-cup, so $|Y_+|\le25$. And $n\ge27>20$.
+
+\subsection{Small diagrams that exclude each other}
+Some sets of small diagrams do not occur together. The proof uses only (S1), the definition of the ranks, (B2) and (B3). We omit the last digit $0$. The exchange of all signs transposes a diagram. For example it exchanges $310$ and $211$, $300$ and $111$, $200$ and $110$, $320$ and $221$, $330$ and $222$, and it fixes $210$, $220$ and $311$.
+
+\begin{lemma}\label{exclude}
+Let $S$ be a signed order without six-cups that has at least five points. We say that a small diagram is \emph{used} if it is the diagram of a point of $S$. The following holds, and it also holds if all diagrams are transposed.
+\begin{enumerate}
+\item[(H1)] $110$ or $200$ is used.
+\item[(H2)] Suppose that $220$ and $210$ are not used. Then $200$ or $111$ is used. If $300$ and $111$ are not used either, then $320$ and $310$ are both unused, or $221$ and $211$ are both unused.
+\item[(H3)] The following is impossible.
+\begin{enumerate}
+\item[(A)] $300,210,111$ are not used, but $310$ and $211$ are.
+\item[(B)] $210,111,200$ are not used, but $211$ is.
+\item[(C)] $310,211,300,210,111,110$ are not used, but $311$ is.
+\item[(D)] $320,310,211,300,111,110$ are not used, but $311$ is.
+\end{enumerate}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $1,2,3,\dots$ be the points of $S$ in their order. By (B3) $1$ and $2$ have the diagrams $000$ and $100$, and $3$ has $200$ if $[1,2,3]=+$ and $110$ otherwise. This is (H1). By (B2) \emph{the diagram of a point does not contain that of a later point}. We use this all the time. We write an edge with its pair $(D,I)$.
+
+(H2) Let $[1,2,3]=+$. The edges $12$ and $13$ have the pair $(1,1)$ and $23$ has $(1,2)$. The other three of the four signs of $1,2,3,4$ are $+++$, $++-$, $+--$ or $---$, and one finds the diagrams $300$, $220$, $210$ and $110$ for the point $4$. If $[1,2,3]=-$, we get the transposed ones, $111$, $220$, $210$ and $200$. So if $220$ and $210$ are not used, the points $3$ and $4$ have the diagrams $\{200,300\}$, $\{110,111\}$ or $\{200,110\}$. This is the first claim. If $300$ and $111$ are not used, the last case holds. By symmetry let $3$ have $200$ and $4$ have $110$. So $[1,2,3]=+$, and the other three signs are $-$. The edges $14$, $24$, $34$ have the pairs $(1,1)$, $(2,1)$, $(2,1)$. Put $s_{ij}=[i,j,5]$. The four signs of $1,2,3,5$ are $+,s_{12},s_{13},s_{23}$. So the last three are $+++$, $++-$, $+--$ or $---$. In the first three cases $s_{12}=+$. As $[1,2,4]=[1,3,4]=-$, the points $1,2,4,5$ give $s_{14}=s_{24}=+$, and then $1,3,4,5$ give $s_{34}=+$. So in these cases the edge $45$ has the pair $(1,2)$. The edges $25$ and $35$ have $(1,2)$ and $(1,3)$ in the first case, $(1,2)$ and $(2,2)$ in the second one, and $(1,2)$ and $(2,1)$ in the third one. So the diagram of $5$ is $300$, $220$ or $210$, which are not used. In the fourth case $25$ and $35$ have $(2,1)$, and by the quadruples that contain $4$ and $5$ no $+$ is followed by a $-$ in the list $s_{14},s_{24},s_{34}$. If they are $+++$, $-++$, $--+$, $---$, the edge $45$ has $(1,2)$, $(2,2)$, $(3,2)$, $(3,1)$, and the diagram of $5$ is $210$, $220$, $222$ or $111$. So it is $222$. It contains $221$ and $211$. So no point after $5$ has one of these diagrams, and the first five points do not have them. In the other case $5$ has $330$, and $320$ and $310$ are not used.
+
+(H3) We say that a point has \emph{width} $f_1$ and \emph{height} $h$ if $f_1$ is its first digit and $h$ the number of its positive digits. These are the largest $I$ and the largest $D$ of an edge that ends there. If a point has a width or height $k\ge2$, there is a point before it with width or height at least $k-1$. So \emph{the first point whose width is at least $k$ has the width $k$}, and the same holds for heights. A diagram with height at least $3$ contains $111$, one with width at least $3$ contains $300$.
+
+Let $v$ be a point whose second digit is at most $1$. So its diagram does not contain the pair $(2,2)$. For $1<g<v$ all signs $[h,g,v]$ with $h<g$ are equal, since otherwise the edge $gv$ would have $D,I\ge2$. We say that $g$ \emph{is in $P_v$} if these signs are $+$, and \emph{in $M_v$} if they are $-$. If $g\in P_v$, the edge $gv$ has $I=f_1(g)+1$, so the width of $g$ is smaller than that of $v$. If $g\in M_v$, the height of $g$ is smaller than that of $v$. If the width of $v$ is $k\ge2$, there is a $g\in P_v$ with width $k-1$, and if its height is $k\ge2$, there is a $g\in M_v$ with height $k-1$. Finally let $1<g<k<v$, where $g$ and $k$ are not in the same class. For $h<g$ the last three of the four signs of $h,g,k,v$ are the sign of $g$ and twice the one of $k$. So
+\begin{equation}\label{hook}
+[h,g,k]\text{ is the sign of the class of $g$, for all }h<g .
+\end{equation}
+In particular an edge $gk$ with $D,I\ge2$, which we call \emph{mixed}, comes from a point $g$ in the class of $k$. A mixed edge does not come from $1$, and not from $2$, since there is only one $h$.
+
+(A) and (B). In both cases $v$ is the point with the diagram $211$, and $111$ is not used. In (A) we may assume that the point $q$ with the diagram $310$ comes before $v$. Otherwise we exchange all signs. The first point with height at least $3$ has the height $3$. If it came before $v$, it would not contain $211$, so it would have width $1$ and the diagram $111$. So all points before $v$ have height at most $2$. The points of $P_v$ have width $1$, so their diagrams are $100$ and $110$. If the point with $110$ were in $M_v$, the only point of $P_v$ would be $2$, and by \eqref{hook} the edge from $2$ to it would have $I\ge2$, which is false. So no point with $110$ is in $M_v$.
+
+In (B) there is a point of height $2$ in $M_v$. It does not have $110$, so its width is at least $2$. Let $k$ be the first point with width at least $2$. It has width $2$ and height at most $2$, and $200$ and $210$ are not used. So it has the diagram $220$, and it is in $M_v$. A mixed edge goes to $k$, and it comes from a point of $M_v$ with the diagram $100$ or $110$. The first one is $2$, and the second one is not in $M_v$, a contradiction.
+
+In (A) the first point with width at least $3$ has width $3$. If it came before $q$, it would not contain $310$, and it would have the diagram $300$. So all points before $q$ have width and height at most $2$, and as $210$ is not used, their diagrams are $000$, $100$, $110$, $200$ and $220$. We use the classes $P_q$ and $M_q$, too. The points of $M_q$ have height $1$, and there is one. Suppose that a point $c$ with $200$ comes before $q$. If $c\in P_q$, then $2\in M_q$, and \eqref{hook} for $1<2<c$ gives $[1,2,c]=-$. But $c$ has height $1$. So $c\in M_q$. Hence no point with $200$ is in $P_q$. But there is a point of width $2$ in $P_q$. So it has the diagram $220$. We call it $k$. As its width is not smaller than that of $v$, it is in $M_v$. A mixed edge goes to $k$. It comes from a point of $M_v$, so not from one with $110$, and not from $2$. So it comes from a point $c$ with the diagram $200$, and there is a contradiction if there is none. But $c\in M_q$ and $k\in P_q$, so all signs $[h,c,k]$ are equal by \eqref{hook}, a contradiction.
+
+(C) and (D). Let $v$ be the point with the diagram $311$. As $110$ is not used, the point $3$ has $200$. The points of $P_v$ have width at most $2$ and those of $M_v$ height at most $2$. Let $p$ be the first point of $P_v$ with width $2$ and $q$ the first point of $M_v$ with height $2$.
+
+The points of $P_v$ before $p$ have width $1$. Among them there is none of height at least $3$: the first point of height at least $3$ has the height $3$, it is not in $M_v$, and if it comes before $p$, it has the diagram $111$. So $2$ is the only possible point of $P_v$ before $p$. The points of $M_v$ before $q$ have height $1$. Among them there is none of width at least $3$: the first point of width at least $3$ has the width $3$, it is not in $P_v$, and if it comes before $q$, it has the diagram $300$. So the points of $M_v$ before $q$ have the diagrams $100$ and $200$.
+
+Suppose $q<p$. By \eqref{hook} the edge $qp$ has $D=3$. So $p$ has height at least $3$, and exactly $3$, since a point of height at least $3$ before $p$ would be in $P_v$. So $p$ has the diagram $211$, $221$ or $222$. The first one is not used. For the others a mixed edge goes to $p$, and it comes from a point of $P_v$ before $p$, that is, from $2$, a contradiction.
+
+So $p<q$. By \eqref{hook} the edge $pq$ has $I=3$. So $q$ has width at least $3$, and exactly $3$, since a point of width at least $3$ before $q$ would be in $M_v$. So $q$ has the diagram $310$, $320$ or $330$. The first one is not used. So a mixed edge goes to $q$. It comes from a point of $M_v$, and this is $3$. So $3\in M_v$. If $q$ has $330$, some edge $gq$ has $D\ge2$ and $I=3$. It is mixed, so $g=3$. As $I=3$, we have $[2,3,q]=+$, and as $D\ge2$, we have $[1,3,q]=-$. Then the four signs of $1,2,3,q$ are $+,\cdot,-,+$, a contradiction. This proves (D), where $320$ is not used. In (C) consider $p$. It has width $2$, and it is not $3$. No mixed edge goes to it, because it could only come from $2$. So its second digit is at most $1$, and its diagram is $200$, $210$, $211$ or $2111$. The first one belongs to $3$, and the next two are not used. If $p$ had $2111$, there would be a point of height at least $3$ before $p$. It would not be in $M_v$, and there is none in $P_v$. This contradiction proves (C).
+\end{proof}
+
+\subsection{The cut}\label{thecut}
+The two formulas are not refuted whole. We cut them as in \cite[Section~14.4]{L}. Write the $18$ small names other than $0000$ and $1000$ in the order
+\[
+333,332,331,322,330,321,222,320,311,221,310,220,211,300,210,111,200,110,
+\]
+again without the last digit $0$. At weight $41$ at most $14$ small names are used, among them $0000$ and $1000$. So at least $6$ of the $18$ names are not used. Let $m_1,\dots,m_6$ be the first six unused ones in this order. The \emph{position} $(m_1,\dots,m_6)$ is the formula together with these unit clauses: $0000$ and $1000$ are used, $m_1,\dots,m_6$ are not used, and every other one of the $18$ names before $m_6$ is used. Nothing is said about the names after $m_6$. So each display in the first case of \eqref{lists} gives a solution of exactly one position. At weight $42$ we do the same with the first five unused names. There are
+\[
+\binom{18}{6}=18{,}564\quad\text{and}\quad\binom{18}{5}=8{,}568
+\]
+positions. A position can be left out if each set of unused names that belongs to it is excluded by Lemma~\ref{exclude}. A program goes through all sets with $6$ to $17$ unused names, and with $5$ unused names for weight $42$. All $18$ cannot be unused, by (H1). What remains are
+\[
+15{,}960\quad\text{positions of weight $41$ and}\quad7{,}793\quad\text{of weight $42$}.
+\]
+The transposed rules are needed for these numbers. Without them $16{,}203$ and $7{,}861$ positions would remain.
+If all of them are unsatisfiable, Proposition~\ref{nodisplay} holds.
+
+Some positions were cut further. We choose some of the undecided names, small or not, and refute the formula for all choices of their use. A part can be cut again in the same way. A program checks that all choices occur. In the ledger a position or a part of a position is one \emph{row}, given by its unit clauses.
+
+\section{Two sides}\label{fortytwo}
+We prove Proposition~\ref{twosmall}. Let $S$ have type $(p_0,z_0;c_0,d_0)$. As in \cite[Section~14.5]{L} a point of $U'$ is named by its diagram $\delta_S$ and a point of $Z'$ by its diagram in $\rev S$. Both are small by (1). So there are $20$ names \key{U000} to \key{U333} and $20$ names \key{Z000} to \key{Z333}. The points of $M'$ have the names $M_1<M_2<\dots$ and those of $N'$ the names $N_1<N_2<\dots$ in their order. A name is \emph{used} if there is such a point. All names of $M'$ and $N'$ are used. The variables say: a name is used; $x$ and $y$ are used and $x$ comes before $y$; the sign of three names; ``$I\ge k$'', ``$D\ge k$'', ``$O\ge k$'', ``$W\ge k$'' for an edge and $k=2,3,4$, with ranks in $S$; there is a four-cup, or a four-cap, from $x$ with the last edge $yz$; and for each pair $x$, $z$ two variables that say which chains go from $x$ to $z$.
+
+\smallskip\noindent\textbf{The clauses.} The program \key{twosided} writes the following groups.
+\begin{enumerate}
+\item[(D1)] The used names are linearly ordered. Nothing comes before \key{U000} and nothing after \key{Z000}, by (4) and (B3). For two names $d$, $e$ of $U'$ the order $d<e$ is left out if it is impossible. By (B2) the pair $(D,I)$ of the edge lies in $e$ and not in $d$. It is at most $(c(d)+1,f_1(d)+1)$ in each coordinate, where $c(d)$ is the number of positive digits of $d$, since the last edge of a longest chain can be omitted. The program asks if there is such a pair. For two names of $Z'$ the same test is used in $\rev S$. The names of $M'$ have a fixed order among themselves, and so do those of $N'$. Their places among the other points are open.
+\item[(D2)] The rank variables are monotone in $k$, and no rank is $5$, since there is no six-cup and no six-cap. An edge that ends in $U'$ has $I,D\le3$, and an edge that begins in $Z'$ has $O,W\le3$, by (1). An edge that ends in $M'$ has $D\le3$, one that begins there has $W\le3$, one that ends in $N'$ has $I\le3$, and one that begins there has $O\le3$, by (2).
+\item[(D3)] For every edge $I+O\le5$ and $D+W\le5$. Otherwise a cup that ends with the edge and one that begins with it form a cup with six points.
+\item[(D4)] At a point of $U'$ the pair $(D,I)$ of each incoming edge lies in its diagram, and that of each outgoing edge lies outside it, by (B2). For each maximal pair $(a,b)$ of its diagram there is an incoming edge with $D\ge a$ and $I\ge b$. At a point of $Z'$ the same holds in $\rev S$, with $(W,O)$ and incoming and outgoing edges exchanged. The other end of the edge can be any point of $S$.
+\item[(D5)] The inequalities \eqref{grow} and \eqref{shrink} for all three points in increasing order. If $[x,y,z]=+$, then moreover $I(x,y)+O(y,z)\le4$, and if $[x,y,z]=-$, then $D(x,y)+W(y,z)\le4$, since the two chains join at $y$ to one chain.
+\item[(D6)] Two consecutive turns of the same sign force the variable for a chain with four points. Such a chain has rank at least $3$ on its last edge. One more turn gives a chain with five points. A five-cup and a four-cap do not have the same two ends, and neither do a four-cup and a five-cap, by (S2). For each pair of ends and each choice of lengths the cup forces one variable to be true and the cap forces it to be false.
+\item[(D7)] At least $p_0$ names of the first side and at least $z_0$ of the second side are used, among them \key{U000}, \key{U100}, \key{Z000}, \key{Z100}. This follows from (4) and (B3).
+\item[(D8)] The rule (3) for chains with four points.
+\end{enumerate}
+The four-sign rule is not written, except for its consequences in (D5). There are a few more variables and clauses that never restrict a solution. They are kept because the hash values belong to these files. So an order $S$ of the given type gives a solution of the formula.
+
+\smallskip\noindent\textbf{Cubes.} Only parts of these formulas are refuted at a time. A row is the formula with unit clauses that say that certain small names of the two sides are used or not used. We may take exactly $p_0$ and $z_0$ points. So a \emph{case} consists of $20-p_0$ unused names of the first side and $20-z_0$ of the second one, among $18$ on each side. By (4) and (B3) the third point of $S$ has the diagram $110$ or $200$, and so has the third point of $\rev S$. For $c_0>0$ we leave out the cases in which both are unused on one side. A row covers the cases that agree with its units. It also covers those that we get from them by the following symmetries, if the type is mapped to itself.
+\begin{itemize}
+\item If $p_0=z_0$, the reversal exchanges the two sides. It keeps the signs.
+\item If $c_0=d_0$, the exchange of all signs exchanges $M'$ and $N'$ and transposes every diagram.
+\end{itemize}
+All cases have to be covered.
+
+\section{The runs}\label{fortyruns}
+\begin{table}[!ht]
+\centering\footnotesize
+\begin{tabular}{@{}l@{\ \ }l@{\ \ }r@{\ \ }r@{\ \ }r@{\ \ }r@{}}
+\toprule
+part & program and parameters & cases & covered & rows & steps\\
+\midrule
+\tableForty
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The parts of the proof. For \key{term44} the parameters \key{4 4 7 20 OUT CUP SIG2 NOBOTH} and \key{RC 23 RA 25} are left out. The numbers after \key{W} and \key{U} are $W$, $u_0$ and $u_1$, and a case is a position. The parameters of \key{twosided} are $p_0$, $z_0$, $c_0$, $d_0$. The steps are the derived clauses in the certificates. For \key{twosided} these are shortened certificates, except for the rows of $(15,15;6,0)$ from the rented machines.}\label{fortyparts}
+\end{table}
+
+\begin{table}[!ht]
+\centering\footnotesize
+\begin{tabular}{@{}l@{\ \ }r@{\ \ }r@{\ \ }l@{}}
+\toprule
+part & variables & clauses & SHA-256 of the uncut formula\\
+\midrule
+\hashesForty
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The uncut formulas. The proof does not need \key{one-33} and \key{one-32}. They belong to a second encoding (Section~\ref{encodings}).}\label{fortyhashes}
+\end{table}
+
+Table~\ref{fortyparts} has the results, and Table~\ref{fortyhashes} the hash values of the uncut formulas. Together there are \rowsForty\ rows with \stepsForty\ steps. The solver was CaDiCaL 3.1.1, with \key{{-}{-}seed=0} in nearly all rows. No uncut formula and no row was found to be satisfiable.
+
+\smallskip\noindent\emph{One side.} For each position the solver got a short list of clauses and the units. The list has $714{,}382$ of the $12{,}572{,}993$ clauses at weight $41$, and $714{,}310$ of $12{,}572{,}921$ at weight $42$. It contains all clauses of the counters. The other ones come from a list that AI systems of Wilhelm Klopp had made from earlier refutations. A refutation of a part of the clauses refutes the whole formula, so the list need not be trusted. But if a short formula is satisfiable, this says nothing. In \rowsLong\ rows more clauses were used: a longer fixed list, clauses that a solution of the short formula violates, or all of them. The ledger marks these rows. For the rows with the short list it has the SHA-256 of the short list with the units, and this formula can be written again from the public folder. Some of our runs on our own computer used only a part of the list. Then the certificate is one for the formula with the list as well.
+
+The runs were made by AI systems of Mack Grenfell (\runsMack\ rows), mostly on rented machines, of Wilhelm Klopp (\runsWil\ rows) and of Dave Askey (\runsDave\ rows). Number of rows that more than one of them solved: \rowsShared. These are counted for each. The ledger says for each row whose systems solved it and replayed the certificate, and on which platform, if we know it. The platform matters for the certificates: for equal formulas, the same version of the solver and the same seed, a computer with macOS and one with Linux, both with Arm processors, gave certificates with different numbers of steps. All were accepted. So the numbers of steps in this paper are a record of our runs. A repetition has to compare the hash of the formula and the answer, and a checker has to accept the certificate. The certificates of the other two authors were replayed on their machines, as they report, those of Wilhelm Klopp's systems with \key{es7.py}, and Dave Askey's with a small checker in C++ of their own and in part with the program \key{es7.py} of \cite{L}. Ours from our own computer were replayed with \key{es7.py} or with another small checker in C++, and a random part of the second group also with \key{es7.py}. On the rented machines the solver wrote the certificate into a pipe, and a program \key{chk} in C++ checked it at the same time. So the certificate was never stored. \key{chk} accepts a step only if it follows by unit propagation from earlier clauses in the order of its hints. In a test \key{chk} and \key{es7.py} accepted the same $20$ certificates and rejected the same $319$ damaged copies.
+
+\smallskip\noindent\emph{Two sides.} All these runs were made by AI systems of Mack Grenfell. The solver got a short list of clauses together with the units of a cube. If it found a solution, the clauses of the uncut formula that this solution violates were added, and it was started again. After several rounds the whole formula was taken. The certificate was then read backwards from the empty clause. This gives the clauses that it really needs, and the units among them. If some units are not needed, the row has only the needed ones, so that it covers more cases, and the certificate was replayed with \key{es7.py} for the formula in which the other units are replaced by a true clause. The clauses that were used went into the short list for the next cubes. A cube without an answer in the time limit was split further. The rest of $(15,15;6,0)$ and of $(16,15;5,5)$ ran on rented machines. For $(15,15;6,0)$ each cube got one fixed list of $339{,}124$ clauses, with more clauses where this list had a solution, and \key{chk} replayed the certificate while it was written. For $(16,15;5,5)$ the way was the one described above, but \key{chk} replayed the shortened certificates.
+
+\smallskip\noindent\emph{The ledger} in the public folder has a line for each row, with the units, the SHA-256 of the whole formula, that is, of the uncut formula and the units, the number of steps, and the SHA-256 of the formula that was solved. For some rows the solver got a choice of clauses that belongs to this row only. For those that ran on rented machines the numbers of these clauses are in a file that is attached to the release of the folder, since it is too large for the folder itself. The folder has its SHA-256 and a program that writes the formula of a row again, compares its hash, and refutes it. For the other rows of \key{twosided} and for \key{onesided} the choice was not kept, and the last hash cannot be computed again. The folder has the list of each part at the end of the run. It contains all clauses that any row needed, so every row can be refuted with it. Of the rows for two sides the ledger has only those whose cases are not all among the cases of one other row. For $(17,15;5,4)$ these are $539$ of $577$ rows, and they cover all cases. The programs in the folder were cleaned after the runs. They write the same uncut formulas, byte for byte.
+
+\smallskip\noindent\emph{The cover} was computed by the program \key{replay40.py} in the public folder. It reads only the units of the rows and takes each row as refuted. That a hash belongs to these units is checked by writing the formula again, and that the formula is unsatisfiable only by solving it. The program accepts only rows whose units are names of the formula, each at most once. For one side it goes through all sets of unused small names and marks those that agree with a row. If rows also have units for other names, a set is marked only if each choice for these names agrees with a row. A position is closed if all its sets are marked. For two sides it does the same with the cases. After that it goes through all possible values of $p$, $z$, $a$ and $c$ and checks that each of them is excluded, either by $|Y|\ge27$ or by a type with all cases marked. This repeats Section~\ref{fortyhand} for the parts that are really finished.
+
+\smallskip\noindent\textbf{What has to be trusted.} The argument of this paper, the reasons for the clauses, the programs \key{es7.py} and \key{chk}, the program that checks the cover, and the statements of the authors named in the ledger that the replays took place. The certificates are not stored. In addition everything that \cite[Section~14.6]{L} lists for the $4{,}060$ older formulas.
+
+\section{Other computations, and credits}\label{fortyfirst}
+\noindent\textbf{The first proof of the bound $40$.} On 26 December 2026, before the work described above, AI systems of Wilhelm Klopp reported a complete computation. For one side it uses the two formulas and the positions of Section~\ref{fortyone}, all $18{,}564$ and $8{,}568$ of them. In our proof these lists were run again, with Lemma~\ref{exclude} to shorten them. For two sides it uses other types.
+\begin{itemize}
+\item The types $(15,15;6)$, $(16,15;5)$, $(17,15;4)$ and $(18,15;3)$ of middle points of one sign, in $5{,}565$, $3{,}060$, $816$ and $153$ pieces, where each of the further points ends a five-cup and begins a five-cup, and all points of these five-cups belong to the chosen order. In the types $(17,15;4)$ and $(18,15;3)$ it is also assumed that each point of the first side, except the first two, begins a five-chain of the chosen order. Our types do not have these assumptions. Lemma~\ref{change} compares them.
+\item The pairs $(16,16)$, $(19,15)$ and $(20,14)$ without further points, in $2{,}549$, $14$ and $1$ pieces.
+\end{itemize}
+According to their report all formulas are unsatisfiable, every certificate was replayed with \key{es7.py} on the machine that made it, and their Lean files deduce, as the theorem \key{keptBound\_40\_of\_four\_two}, the bound $40$ from the unsatisfiability of these lists and of the older formulas. The reported axioms are \key{propext}, \key{Classical.choice} and \key{Quot.sound}. The certificates were not kept. Their complete ledger has $44{,}107$ rows with $39{,}827{,}371{,}279$ steps together: $23{,}366$ rows for the $18{,}564$ positions of weight $41$ and $8{,}583$ for the $8{,}568$ of weight $42$, since some positions were split, and one row for each piece of the other parts. For each row it has the unit clauses, the number of steps and the SHA-256 of the formula that was solved. For all but $98$ rows this formula had only a part of the clauses. According to a further check by these systems each row belongs to a recorded run with a replayed certificate. AI systems of Mack Grenfell joined the ledger, compared its hash and counted the rows. The rows for one side cover all positions of both weights. They did not repeat the whole computation. We do not use it, apart from the rows that our own ledger lists. \firstRun\ The Lean files of this computation are not in our folder.
+
+\smallskip\noindent\textbf{Who found what.} The bound $42$, on which the proof is built, is due to AI systems of Wilhelm Klopp \cite[Section~14]{L}, with inputs of Uyar \cite{U} and Rey Gonz\'alez \cite{RG}. The first steps of Section~\ref{fortyhand}, the two formulas for one side with their cut, and the idea to use two sides together with further points of one sign are from their proof of the bound $40$. Lemma~\ref{exclude}, the rule for four-chains at middle points in Lemma~\ref{middle}(ii), and the types in Proposition~\ref{twosmall} with their formulas were found by AI systems of Mack Grenfell.
+
+\subsection{Second encodings}\label{encodings}
+All encodings below use the diagrams as names. So they share this idea and the reduction. They differ in the variables, the clauses and the programs.
+
+\smallskip\noindent\textbf{Two sides: complete.} The first computation excludes all types of Proposition~\ref{twosmall}, by the next lemma. It was made with other programs, by AI systems of Wilhelm Klopp. The formulas that the lemma needs have $12{,}157$ rows with $8{,}624{,}319{,}877$ steps in their ledger.
+
+\begin{lemma}\label{change}
+Suppose that no signed order $S$ without six-cups has one of the following properties.
+\begin{enumerate}
+\item[(i)] $S$ consists of $p_0$ points that end no five-chain of $S$ and $z_0$ others that begin none, where $(p_0,z_0)$ is $(16,16)$ or $(19,15)$.
+\item[(ii)] $S$ has type $(a,15;21-a,0)$ with $15\le a\le18$, each point of $M'$ ends a five-cup of $S$ and begins a five-cup of $S$, and if $a\ge17$, each point of $U'$ except the first two points of $S$ begins a five-chain of $S$.
+\end{enumerate}
+Then Proposition~\textup{\ref{twosmall}} holds.
+\end{lemma}
+\begin{proof}
+An order of type $(16,16;0,0)$ is excluded by (i). From an order of type $(16,15;5,5)$ we omit $N'$, and from one of type $(17,15;5,4)$ we omit $N'$ and one point of $M'$. This gives the types $(16,15;5,0)$ and $(17,15;4,0)$, since (1) to (4) remain true. So suppose that there is an order $S$ of type $(a,15;21-a,0)$ with $15\le a\le18$, and take one with the largest $a$.
+
+Suppose that some $q\in M'$ begins no five-cup of $S$. By (2) it begins no five-chain. So $Z'\cup\{q\}$ has $16$ points that begin none. If $a\ge16$, these points and $16$ points of $U'$ contradict (i). If $a=15$, we move $q$ from $M'$ to $Z'$. Then (3) still holds, since before it was true for four-caps from $q$ to other points of $M'$, too. So the reversal of $S$ has type $(16,15;5,0)$, and $a$ was not the largest.
+
+Suppose that some $q\in M'$ ends no five-cup of $S$. Then it ends no five-chain, and we move it to $U'$. As before (3) still holds. If $a\le17$, we get the type $(a+1,15;20-a,0)$, and $a$ was not the largest. If $a=18$, the $19$ points of $U'\cup\{q\}$ and $Z'$ contradict (i).
+
+Suppose that $a\ge17$ and that some point of $U'$ begins no five-chain of $S$. This point and $Z'$ are $16$ points that begin none, and at least $16$ points of $U'$ are left. This contradicts (i). So $S$ has the properties in (ii).
+\end{proof}
+
+\smallskip\noindent\textbf{One side: only a part.}
+\begin{itemize}
+\item \emph{$|Y|\ge32$, complete.} The program \key{onesided} is by AI systems of Mack Grenfell. It has the ranks $O$ and $W$ and no four-sign rule, and it was written from the text. With it all displays with $n\ge32$ and $n+u\ge41$ were excluded: those with $n\ge33$ by one formula, and those with $n\ge32$ by \rowsOther\ rows. These rows also use that no four-cap $x,v,v',z$ goes from a point $x$ of $Y$ that ends a five-cup of $Y$ to another such point $z$. Indeed, let $g$ be the point before $x$ on the five-cup. There is no six-cup, so $[g,x,v]=-$, and $g,x,v,v',z$ is a five-cap. But $z$ does not end five-chains of both signs. The same holds with cups and caps exchanged. The rows and the program are in the folder. For $n\ge33$ an AI system of Leo Ubbiali refuted the same statement in another encoding, with $40{,}400$ steps from $24{,}001$ clauses.
+\item \emph{Positions of weight $41$, James Robert Brisbourne.} AI systems of James Robert Brisbourne closed $1{,}420$ of the $18{,}564$ positions in an encoding of their own, with $1{,}064$ rows and $233{,}033{,}450$ steps, all replayed with \key{es7.py}. Of these positions $946$ are among the $15{,}960$ that we need. Their programs and the rows are in the folder. The uncut formula has $106{,}146$ variables and $13{,}221{,}563$ clauses. An AI system of Mack Grenfell wrote it again with a program of its own, byte for byte. The hashes in these rows are those of trimmed formulas, which cannot be written again. Before that, the same systems had drawn $40$ random positions of weight $41$ from the first computation and refuted all of them, with $22{,}214{,}789$ steps.
+\item \emph{Positions of weight $41$, Leo Ubbiali.} An AI system of Leo Ubbiali closed $367$ of the $18{,}564$ positions in an encoding of its own, with $48{,}744{,}132$ steps, and replayed each certificate twice.
+\item \emph{A sample with a program written from the text alone.} An AI system of Mack Grenfell got the text of a draft of this paper and of \cite{L}, but not our programs and lists of clauses, and wrote another program. The draft described the clauses of an earlier program of ours, and the system saw short pieces of this description. \sampleText
+\end{itemize}
+We do not count any of these rows in Table~\ref{fortyparts}. For most positions of the two lists there is only one encoding.
+
+\smallskip\noindent\textbf{Controls.} The formulas \key{twosided} for $(12,12;4,0)$ and $(13,13;0,0)$ are satisfiable. A separate program found no forbidden chain in the solutions. In $60{,}002$ initial segments of orders made from random points no rule of Lemma~\ref{exclude} fails.
+
+\section{What was checked}\label{checks}
+All checks were made by AI systems. No person has checked anything.
+\begin{itemize}
+\item \emph{The reduction.} An AI system of Mack Grenfell that had not written it derived it again and found no false step. It tested the rules for middle points and the program for two sides on $758$ signed orders without six-cups and with $14$ to $25$ points. All true orders were accepted. Of $76$ orders in which a changed sign gives a forbidden chain, all were rejected. AI systems of Dave Askey and of Leo Ubbiali read the reduction without the programs and found no gap. These readings were about an earlier form, in which the case $|Y|\ge27$ was reduced to $19$ types with two sides. The consequence of (B5) and Lemma~\ref{middle} are the same.
+\item \emph{A reading of an earlier version of this text.} The reader was an AI system of Mack Grenfell that had seen no notes. It derived the reduction again, read the program \key{twosided} clause by clause, and found no error that breaks the proof. It remarked that Lemma~\ref{middle}(ii) does not pass to subsets as it stands, and only the forbidden chains do. This has been corrected. In that version there was one type $(16,15;5)$ in place of the last two types of Proposition~\ref{twosmall}, and one side was treated with other formulas.
+\item \emph{A reading of the reduction in its present form.} The reader was another AI system of Mack Grenfell. It found no gap and no false step in the reduction to the listed formulas. A program of its own went through $2{,}103{,}948$ possible numbers of points of the different kinds, and all of them were covered by $|Y|\ge27$ or one of the five types. It read \key{twosided} clause by clause. The program accepted $720$ of $720$ true orders with $8$ to $20$ points and rejected all $189$ orders that break only rule (3). These orders are too small for the counters, which were therefore only read. The reader wrote the seven uncut formulas again with the same hash values. It did not check the older formulas behind (B4) and (B5) or their runs, and it did not repeat the runs of this paper.
+\item \emph{Lemma~\textup{\ref{exclude}}.} An AI system that had not written it went through all orders with at most five points for (H1) and (H2). For (H3) it refuted the four statements and their transposed forms with a program of its own. It did not check the argument by hand. None of $52{,}569$ initial segments of orders breaks a rule. The reader of the present version read the proof as it is written here and found no false step. Its own program refuted (H3) and the second claim of (H2), with their transposed forms, for all possible lengths. These certificates were not replayed. It also tested all orders with at most $8$ points and $729{,}864$ random initial segments. It confirmed the two numbers of remaining positions in Section~\ref{thecut}, and that the two lists cover every display.
+\item \emph{The first lists.} AI systems of Mack Grenfell checked that the positions cover all cases and wrote the uncut formulas again with the same hash values. One of them derived from the proof of the bound $42$ what is needed for $40$, before it read the report, although it had been told the sizes of the lists. It found nothing missing.
+\item \emph{A reading of two programs for one side.} An AI system of Dave Askey read \key{term44} and the program of James Robert Brisbourne's systems clause by clause, with the parameters used here, against a draft of this paper. It found no clause that fails for a display. It also compared the hypotheses of the Lean files in Section~\ref{lean} with the draft and found that they agree. This was done by reading only. It did not run the programs, and it did not read \key{twosided}.
+\item \emph{A last reading.} Another AI system of Mack Grenfell read the whole text before the last runs were finished and derived every lemma by hand. It read \key{term44} and \key{twosided}, and found no gap. It repeated no run. It noticed that a forged ledger could have deceived the program for the cover, and we changed this program.
+\item \emph{Lemma~\textup{\ref{change}}.} An AI system of Wilhelm Klopp compared the lemma with the commands and the ledger of their computation. It confirmed that (i) and (ii) contain everything that their formulas assume, and the numbers of rows and steps.
+\item \emph{A random sample of weight $42$.} Ten positions were drawn at random from $2{,}042$ that Wilhelm Klopp's systems had refuted. An AI system of Dave Askey wrote the formulas with a program of its own and got the same hash values. It refuted all ten again, with $8{,}662{,}654$ steps, and replayed the certificates.
+\item \emph{Counts made separately.} Two AI systems of Mack Grenfell, one of Wilhelm Klopp and one of Dave Askey computed the lists of Section~\ref{thecut} from the statement of Lemma~\ref{exclude}, each with its own program. All found $15{,}960$ and $7{,}793$ positions. They also tested that a position which is left out stays excluded for each choice of further unused names. The systems of Wilhelm Klopp and Dave Askey also went through the $78$ quadruples $(p,z,a,c)$ with $15\le z\le p\le20$, $a\ge c$ and $p+z+a+c=41$. Each of them contains one of the five types. The one of Dave Askey read the step from $41$ points to the types line by line and found no gap.
+\end{itemize}
+
+\subsection{A proof of the reduction in Lean}\label{lean}
+A Lean file (Lean 4.37.1, without other libraries, axioms \key{propext}, \key{Classical.choice}, \key{Quot.sound}) checks the reduction, not the computations. It proves that $56$ follows from two hypotheses. The first one, \key{Rows41}, says that in every signed order with $41$ points and without six-cups the following holds: (B5), the exclusion of all displays in the $15{,}960$ positions of weight $41$ and the $7{,}793$ of weight $42$, and the exclusion of the five types of Proposition~\ref{twosmall}. The second one, \key{Transfer}, is the result of \cite{M} for a set of $56$ points: at most three deleted points, a hull vertex, and a signed order on the other points in which at most eleven points meet all six-cups. The file proves Lemma~\ref{exclude}, the bound $20$ in (B2), and the arguments of Sections~\ref{middlepoints}, \ref{statements} and~\ref{fortyhand}. The two numbers of positions are evaluated by Lean, not proved. The file does not contain the propositional formulas, the proof that a display or an order of one of the types satisfies them, (B4), the certificates, or any statement about points in the plane. AI systems wrote it, and one that had not written it compared its hypotheses with this text. No person has done this.
+
+The exchange of all signs, which reduces both hypotheses on one side and the five types to the signs used in the formulas, is proved there, too, in a second file. The theorem to look at is \key{noAvoider56\_of\_cup}. A single position for both signs does not follow from the refutation of this position alone, since the exchange of signs can lead to another position. It follows when all positions of both lists are refuted.
+
+\subsection*{What is not checked}
+\begin{itemize}
+\item No person has checked the argument, the programs or the runs.
+\item No proof checker has checked that a counterexample would satisfy the clauses of the formulas, that the rows cover the cases, or that the older results (B4), (B5) and Theorem~\ref{general} hold. The Lean files of Section~\ref{lean} assume these things or do not contain them.
+\item For one side with $27$ to $31$ points there is no complete second encoding. The second encoding for two sides was run once, by its authors, and its certificates were not kept.
+\item The older formulas behind (B4) and (B5) were not checked again for this paper. What is known about them is in \cite[Section~14.6 and Appendix~A]{L}. For Theorem~\ref{general} see the last section of \cite{M}.
+\end{itemize}
+
+\subsection*{Data}
+The public folder \href{https://github.com/macklpgr/convex-heptagon-56}{\key{convex-heptagon-56}} contains the following.
+\begin{itemize}
+\item In \key{check/bound40}: the programs \key{term44}, \key{twosided} and \key{onesided}, the table \key{parts.tsv} of the uncut formulas, the ledger with one table for each part, the short lists of clauses, the checker \key{chk}, and the program \key{replay40.py}. It writes, solves and replays any row and checks the cover. A quick test takes some minutes.
+\item In \key{check/bound42}: the programs and the ledger for the $4{,}060$ older formulas, copied without change from the folder \href{https://github.com/macklpgr/convex-heptagon-60}{\key{convex-heptagon-60}} of \cite{L}. The records of the later runs by other authors and the Lean files for the bound $42$ are only there.
+\item In \key{check/second}: the programs and rows of James Robert Brisbourne's systems for a part of weight $41$.
+\item In \key{lean}: the two files of Section~\ref{lean} and a script that compiles them.
+\end{itemize}
+The $29$ formulas behind Theorem~\ref{general} are in the folder \href{https://github.com/macklpgr/convex-heptagon-58}{\key{convex-heptagon-58}} of \cite{M}. The folder does not contain the certificates, the programs of Leo Ubbiali's system and of the sample in Section~\ref{encodings}, or the programs and formulas for two sides of the first computation. Of that computation there is only the ledger.
+
+\section*{Contributions and use of AI}
+The mathematics and the text were produced by AI systems run by the authors. AI systems found the proof and carried out the readings, encodings and replays that are described above. No person has checked the proof, and the paper has not been peer reviewed.
+\begin{itemize}
+\item \emph{Mack Grenfell} (Claude Opus~5.6, GPT-6 Codex and GPT-6.3 Astra): the types for two sides with their program and runs, the rule for four-chains at middle points, Lemma~\ref{exclude}, the program \key{onesided} with its rows, the runs for one side as said in the ledger, the proof in Lean of Section~\ref{lean}, and checks of the lists of the first proof. Claude Opus~5.6 wrote this text and the folder.
+\item \emph{Wilhelm Klopp} (Claude Opus~5.6, GPT-6 Codex, Gemini~4 Neon and other systems): the bound $40$, found first and computed with their own lists, with a reduction in Lean, also the second encoding for two sides, the two lists for one side that are used here, and the idea to add points of one sign to the two sides. The bound $42$ with its formulas and its Lean proof, on which this paper rests. Runs for one side as said in the ledger.
+\item \emph{James Robert Brisbourne} (Claude Opus~5.6): the largest share of the runs in a second encoding for the weights $43$ to $46$, on which (B5) rests \cite[Appendix~A]{L}. The random test of $40$ pieces of the first proof, and $1{,}420$ positions of weight $41$ in an encoding of their own.
+\item \emph{Dave Askey} (GPT-6 Codex and Claude Fable): readings of the reduction, of the programs for one side of James Robert Brisbourne and of Wilhelm Klopp, and of the hypotheses of the Lean files of Section~\ref{lean}, runs for the weights $43$ to $45$, and runs for one side as said in the ledger.
+\item \emph{Leo Ubbiali} (Claude Opus~5.6): a reading of the reduction, another encoding for one side, with the case $n\ge33$ and $367$ positions of weight $41$, and runs for the weights $43$ to $45$.
+\item \emph{Josh McStay} (Claude Opus~5 and~5.6): another encoding for the bound $42$, with runs for the weights $43$ and $44$.
+\item \emph{Johann Klopp} (Claude Opus~5.6), \emph{Lorenz K\"obis} and \emph{Lukas Koebis}: the joint work of 24 and 25 December 2026 from which our papers came. Their parts are described in the earlier ones.
+\end{itemize}
+
+The authors are grateful to Carlos Rey Gonz\'alez and Ali Uyar, on whose public work the bounds $44$, $42$ and $40$ depend, and to Michael Schroeder, who first proved the bound $25$ for points in the plane. The formulas T24 and Y12 are Uyar's. The reduction for the bound $22$ is Rey Gonz\'alez's. The idea to name points by diagrams is from a description by Jiho Lee, after Schroeder. See \cite[Section~14]{L} for the sources.
+
+\begin{thebibliography}{9}
+\bibitem{Cad} A. Biere, T. Faller, K. Fazekas, M. Fleury, N. Froleyks and F. Pollitt, \emph{CaDiCaL 2.0}, Computer Aided Verification (CAV 2024), Lecture Notes in Computer Science 14681, Springer, 2024, 133--152.
+\bibitem{ES35} P. Erd\H{o}s and G. Szekeres, \emph{A combinatorial problem in geometry}, Compositio Math. \textbf{2} (1935), 463--470.
+\bibitem{ES60} P. Erd\H{o}s and G. Szekeres, \emph{On some extremum problems in elementary geometry}, Ann. Univ. Sci. Budapest. E\"otv\"os Sect. Math. \textbf{3--4} (1961), 53--62.
+\bibitem[L+]{L} M. Grenfell, W. Klopp, J. R. Brisbourne, D. Askey, L. Ubbiali, J. McStay, J. Klopp, L. K\"obis and L. Koebis, \emph{Every 60 points contain a convex heptagon}, preprint, 26 December 2026, \href{https://hexagonmath.org/2612.08767}{hexagon:2612.08767}. Programs: \href{https://github.com/macklpgr/convex-heptagon-60}{github.com/macklpgr/convex-heptagon-60}.
+\bibitem[M+]{M} M. Grenfell, W. Klopp, L. Ubbiali, D. Askey, J. R. Brisbourne, J. McStay, J. Klopp, L. K\"obis and L. Koebis, \emph{Every 58 points contain a convex heptagon}, preprint, 27 December 2026, \href{https://hexagonmath.org/2612.09275}{hexagon:2612.09275}. Programs: \href{https://github.com/macklpgr/convex-heptagon-58}{github.com/macklpgr/convex-heptagon-58}.
+\bibitem{RG} C. Rey Gonz\'alez, \emph{Sixty-Nine Points Force a Convex Heptagon}, preprint, 24 December 2026, \href{https://doi.org/10.5281/zenodo.25603488}{doi:10.5281/zenodo.25603488}.
+\bibitem{U} A. Uyar, \emph{Seventy-Two Points Force a Convex Heptagon}, preprint, 2026, \href{https://doi.org/10.5281/zenodo.25128413}{doi:10.5281/zenodo.25128413}.
+\end{thebibliography}
+\end{document}
