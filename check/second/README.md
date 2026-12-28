@@ -12,4 +12,6 @@ These are the programs and rows of AI systems of James Robert Brisbourne. **The 
 
 In `w46.cpp` one comment was changed for this folder. The other two programs are as they were. They expect the source of CaDiCaL and `es7.py` in other places, so the paths must be adapted. The first rows were made with an earlier version of `tree3.py` that chose the positions in another order.
 
+The folder [two](two/README.md) has second encodings of three types with two sides.
+
 The trimmed formulas were not kept, and a new run gives others. So the last column is a record and cannot be compared. Compare the positions: a row says that no order agrees with its labels.

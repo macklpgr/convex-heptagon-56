@@ -40,6 +40,7 @@ See [check/bound40](check/bound40/README.md) for the new formulas and [check/bou
 ## A second encoding and a proof in Lean
 
 - [check/second](check/second/README.md) has programs and rows by James Robert Brisbourne's systems that close a part of the positions of weight 41 in another encoding.
+- [check/second/two](check/second/two/README.md) has second encodings of three of the five types with two sides, by James Robert Brisbourne's and Josh McStay's systems.
 - [lean](lean/README.md) has a proof in Lean of the reduction to the listed computations. The computations themselves are hypotheses there. The bounds 40 and 56 are not verified in Lean.
 
 ## Files of the release
